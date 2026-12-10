@@ -1,28 +1,45 @@
+
 import random
 
-# Opciones disponibles
-opciones = ["piedra", "papel", "tijera"]
+OPCIONES = ("piedra", "papel", "tijera")
 
 
-# Funcion para determinar el ganador
+# Funcion pura: determina el resultado de una ronda.
 def determinar_ganador(jugador, computadora):
-
     if jugador == computadora:
         return "empate"
-
     elif (
         (jugador == "piedra" and computadora == "tijera")
         or (jugador == "papel" and computadora == "piedra")
         or (jugador == "tijera" and computadora == "papel")
     ):
         return "victoria"
-
     else:
         return "derrota"
 
 
-# Funcion para mostrar el marcador
-def mostrar_marcador(victorias, derrotas, empates):
+# Funcion pura: devuelve un nuevo marcador.
+def actualizar_marcador(marcador, resultado):
+    victorias, derrotas, empates = marcador
+
+    if resultado == "victoria":
+        return (victorias + 1, derrotas, empates)
+    elif resultado == "derrota":
+        return (victorias, derrotas + 1, empates)
+    else:
+        return (victorias, derrotas, empates + 1)
+
+
+# Funcion pura: calcula las estadisticas.
+def calcular_estadisticas(marcador):
+    total = sum(marcador)
+    porcentaje = (marcador[0] / total) * 100 if total > 0 else 0
+    return total, porcentaje
+
+
+# Mostrar el marcador de la partida.
+def mostrar_marcador(marcador):
+    victorias, derrotas, empates = marcador
 
     print("\n=== MARCADOR ===")
     print("Victorias:", victorias)
@@ -30,37 +47,28 @@ def mostrar_marcador(victorias, derrotas, empates):
     print("Empates:", empates)
 
 
-# Funcion para mostrar las estadisticas finales
-def mostrar_estadisticas(victorias, derrotas, empates):
-
-    total_partidas = victorias + derrotas + empates
+# Mostrar las estadisticas finales.
+def mostrar_estadisticas(marcador):
+    total, porcentaje = calcular_estadisticas(marcador)
 
     print("\n=== ESTADISTICAS FINALES ===")
-    print("Partidas jugadas:", total_partidas)
-    print("Victorias:", victorias)
-    print("Derrotas:", derrotas)
-    print("Empates:", empates)
+    print("Partidas jugadas:", total)
+    mostrar_marcador(marcador)
 
-    # Evitar una division entre cero
-    if total_partidas > 0:
-        porcentaje = (victorias / total_partidas) * 100
+    if total > 0:
         print(f"Porcentaje de victorias: {porcentaje:.2f}%")
     else:
         print("No se jugaron partidas.")
 
 
-# Funcion principal del juego
+# Funcion principal del juego.
 def jugar():
-
     print("=== PIEDRA, PAPEL O TIJERA ===")
 
-    victorias = 0
-    derrotas = 0
-    empates = 0
+    marcador = (0, 0, 0)
 
-    # Bucle principal
+    # Bucle principal.
     while True:
-
         jugador = input(
             "\nElige piedra, papel, tijera o salir: "
         ).lower().strip()
@@ -69,35 +77,31 @@ def jugar():
             print("Gracias por jugar!")
             break
 
-        # Validar la jugada
-        if jugador not in opciones:
+        # Validacion de la entrada.
+        if jugador not in OPCIONES:
             print("Opcion incorrecta. Intenta nuevamente.")
             continue
 
-        computadora = random.choice(opciones)
+        computadora = random.choice(OPCIONES)
 
         print("Tu eleccion:", jugador)
         print("Eleccion de la computadora:", computadora)
 
         resultado = determinar_ganador(jugador, computadora)
 
-        # Actualizar los contadores
         if resultado == "empate":
             print("Empate.")
-            empates += 1
-
         elif resultado == "victoria":
             print("Ganaste!")
-            victorias += 1
-
         else:
             print("La computadora gana.")
-            derrotas += 1
 
-        mostrar_marcador(victorias, derrotas, empates)
+        marcador = actualizar_marcador(marcador, resultado)
+        mostrar_marcador(marcador)
 
-    mostrar_estadisticas(victorias, derrotas, empates)
+    mostrar_estadisticas(marcador)
 
 
-# Iniciar el programa
-jugar()
+# Ejecutar el programa.
+if __name__ == "__main__":
+    jugar()
